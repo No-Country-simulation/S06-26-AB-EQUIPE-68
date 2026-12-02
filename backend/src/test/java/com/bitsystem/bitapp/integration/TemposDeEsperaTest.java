@@ -29,6 +29,7 @@ class TemposDeEsperaTest {
 
     /** Valor padrão de "${VARIAVEL:padrao}". */
     private static int padrao(Properties props, String chave) {
+        assertThat(props.getProperty(chave)).as("propriedade " + chave + " em application.properties").isNotNull();
         Matcher m = Pattern.compile("\\$\\{[A-Z0-9_]+:(\\d+)\\}").matcher(props.getProperty(chave));
         assertThat(m.matches()).as(chave + " = " + props.getProperty(chave)).isTrue();
         return Integer.parseInt(m.group(1));
@@ -61,6 +62,14 @@ class TemposDeEsperaTest {
 
         assertThat(avaliacao).isGreaterThan(checkin).isLessThanOrEqualTo(25_000);
         assertThat(avaliacao).isLessThan(tempoDoFrontend("TIMEOUT_AVALIACAO_MS"));
+    }
+
+    @Test
+    void rotaDoMapa_piorCasoDoServicoDeRotasFicaAbaixoDoTempoPadraoDoFrontend() throws IOException {
+        Properties p = aplicacao();
+        int piorCaso = padrao(p, "ors.connect-timeout") + padrao(p, "ors.timeout");
+
+        assertThat(piorCaso).isLessThan(tempoDoFrontend("TIMEOUT_PADRAO_MS"));
     }
 
     @Test

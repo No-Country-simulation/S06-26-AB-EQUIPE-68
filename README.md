@@ -510,7 +510,9 @@ docker run -p 8080:8080 -e JWT_SECRET="$(openssl rand -base64 48)" -e GEMINI_API
 | `GEMINI_CONNECT_TIMEOUT` | `1000` | Tempo (ms) para conectar ao Gemini |
 | `GEMINI_CHECKIN_TIMEOUT` | `5000` | Tempo (ms) de leitura do Gemini quando ele responde no lugar do n8n no check-in |
 | `GEMINI_TIMEOUT` | `10000` | Tempo (ms) de leitura do Gemini nas demais chamadas (sugestões, como resolver). Antes valia 30000, mas nunca era aplicado |
-| `ORS_API_KEY` | *(não configurada)* | Chave do OpenRouteService para a rota no mapa; sem ela o botão abre o Google Maps |
+| `ORS_API_KEY` | *(não configurada)* | Chave do OpenRouteService para a rota no mapa; sem ela, ou com ela em branco, o backend responde 503 sem chamar o serviço e o botão abre o Google Maps |
+| `ORS_CONNECT_TIMEOUT` | `1000` | Tempo (ms) para conectar ao OpenRouteService |
+| `ORS_TIMEOUT` | `8000` | Tempo (ms) de leitura da resposta do OpenRouteService; estourado o tempo, a rota responde 503 e o botão abre o Google Maps |
 | `DB_URL` | H2 em memória | URL JDBC do banco. Em produção, o PostgreSQL do Neon: `jdbc:postgresql://<host>/<banco>?sslmode=require` (veja "Banco de dados e pool de conexões", abaixo) |
 | `DB_USERNAME` | `sa` | Usuário do banco (o padrão serve ao H2) |
 | `DB_PASSWORD` | *(vazio)* | Senha do banco; segredo, só pelo ambiente |
