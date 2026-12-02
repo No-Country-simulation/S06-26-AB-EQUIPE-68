@@ -303,7 +303,7 @@ Limitações conhecidas: ver a seção [Limitações Conhecidas](#limitações-c
 
 Com a variável `DEMO_SEED=true`, a aplicação sobe povoada com 6 perfis realistas, check-ins históricos e uma vaga-âncora com compatibilidade 100% — ideal para avaliação sem depender de cadastro manual. Por padrão (`false`), nada é semeado além dos catálogos.
 
-A cada boot com `DEMO_SEED=true` (e o Render refaz o deploy todo dia às 00:05 UTC, então isso acontece pelo menos uma vez por dia):
+A cada boot com `DEMO_SEED=true` (e o Render refaz o deploy todo dia às 00:05 de Brasília, então isso acontece pelo menos uma vez por dia):
 
 * as 6 contas do cenário voltam ao estado original: o que cada visitante fez nelas (check-ins, avaliações, mentorias, inscrições, candidaturas e sessões) é apagado, o perfil e a senha de demonstração são restaurados e os check-ins de D-5 a D-1 são replantados, tudo numa transação; a vaga-âncora não é duplicada;
 * as contas de visitantes (as que não são do cenário) criadas há mais de `DEMO_RETENCAO_DIAS` dias (padrão 30) são apagadas, com tudo o que é delas. O log diz quantas, nunca quais.
@@ -495,6 +495,7 @@ docker run -p 8080:8080 -e JWT_SECRET="$(openssl rand -base64 48)" -e GEMINI_API
 | --- | --- | --- |
 | `JWT_SECRET` | *(sem padrão)* | **Obrigatória.** Segredo de assinatura dos tokens, com no mínimo 32 bytes; a aplicação não sobe sem ele. Gere com `openssl rand -base64 48` |
 | `APP_CORS_ALLOWED_ORIGINS` | `http://localhost:8080` | Origens autorizadas a chamar a API pelo navegador, separadas por vírgula, sem curinga. **Obrigatória em produção atrás de proxy TLS (Render)**: o servidor vê a requisição como `http` e o navegador manda `Origin: https://…`, que o Spring trata como outra origem; sem a URL pública do app aqui, os POST do navegador (inclusive o login) recebem 403 "Invalid CORS request" |
+| `APP_FUSO_HORARIO` | `America/Sao_Paulo` | Fuso horário da aplicação, fixado como padrão da JVM ao subir. Define o dia de cada check-in, a tendência da semana e o `timestamp` das respostas, para todos os usuários. Aceita qualquer identificador de fuso (`America/Sao_Paulo`, `UTC`); um valor que não seja um fuso válido impede a subida |
 | `H2_CONSOLE_ENABLED` | `false` | Liga o console do H2; mesmo ligado, `/h2-console` exige token |
 | `GEMINI_API_KEY` | *(vazio)* | Habilita a IA direta; vazio = modo contingência |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Modelo Gemini da integração direta (`GeminiClient`); nos workflows do n8n o modelo fica fixo na URL de cada nó |
@@ -687,7 +688,7 @@ Registradas para não parecerem mais do que são. Algumas já vinham do hackatho
 **Servidor e dados**
 
 * `spring.jpa.open-in-view` está no padrão do Spring (ligado): a conexão do pool fica presa durante toda a requisição, inclusive enquanto o backend espera o n8n ou o Gemini. Com várias chamadas lentas ao mesmo tempo, o pool pode esgotar.
-* O agrupamento diário dos check-ins (e a tendência semanal) usa o fuso do servidor (no Render costuma ser UTC; não verificado); se for UTC, perto da meia-noite do horário de Brasília o "dia" vira antes.
+* A aplicação fixa o próprio fuso ao subir (`APP_FUSO_HORARIO`, padrão `America/Sao_Paulo`), e o dia dos check-ins, a tendência semanal e o `timestamp` das respostas seguem esse fuso. O fuso é um só para todos os usuários: para quem está em outro fuso, o dia vira à meia-noite de Brasília. Angola, por exemplo, fica 4 horas à frente, então um check-in feito lá entre 0h e 4h conta para o dia anterior. Calcular o dia no fuso de cada pessoa não está implementado.
 * Não há limite de requisições (rate limiting) em nenhuma rota, inclusive as que chamam IA.
 * O Google retira modelos Gemini de projetos novos sem aviso: um modelo que funcionava pode passar a responder 404 para quem cria uma chave agora. Na integração direta do Java, o modelo se troca pela variável `GEMINI_MODEL`, sem mudar código; nos workflows do n8n, o modelo está fixo na URL dos nós que chamam o Gemini e se troca no próprio workflow (o workflow original do hackathon, `n8n/bitapp-agent-workflow.json`, segue com o modelo anterior). Cada check-in feito pelo Bit faz duas chamadas ao Gemini (acolhimento e sugestões); na página Saúde Mental as sugestões são buscadas uma vez, ao abrir a página. Isso pesa no limite do plano gratuito do Google.
 * O esquema do banco é criado pelo Hibernate (`spring.jpa.hibernate.ddl-auto=update`), sem migrações versionadas: o Hibernate acrescenta tabelas e colunas, mas não renomeia nem remove, e uma mudança de modelo incompatível precisa de intervenção manual no banco.
