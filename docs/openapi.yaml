@@ -888,7 +888,10 @@ paths:
                 type: object
                 description: FeatureCollection GeoJSON bruto do OpenRouteService
         '400':
-          description: Origem ou destino ausentes
+          description: >-
+            Origem ou destino ausentes, ou ponto inválido (diferente de dois números,
+            longitude fora de -180 a 180 ou latitude fora de -90 a 90). A conferência vem antes da
+            chave: o pedido inválido responde 400 mesmo sem chave configurada
           content:
             application/json:
               schema:

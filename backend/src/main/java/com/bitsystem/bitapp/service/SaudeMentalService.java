@@ -25,9 +25,9 @@ public class SaudeMentalService {
     private static final Logger log = LoggerFactory.getLogger(SaudeMentalService.class);
 
     /** Nota-teto da derivação REFORÇADA (crise aguda: modal de consentimento). */
-    private static final int NOTA_MAX_REFORCADO = 1;
+    static final int NOTA_MAX_REFORCADO = 1;
     /** Nota-teto da derivação PREVENTIVA (escuta suave, grava direto). */
-    private static final int NOTA_MAX_PREVENTIVO = 3;
+    static final int NOTA_MAX_PREVENTIVO = 3;
 
     private final HistoricoSaudeRepository saudeRepository;
     private final EmotionResponseProvider emotionResponseProvider;
