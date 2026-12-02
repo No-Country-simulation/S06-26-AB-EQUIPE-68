@@ -93,6 +93,13 @@ A tag `fim-hackathon-2026-07-25` marca o estado entregue ao fim do hackathon (De
 * **Log de falha do n8n numa linha**, porque uma página de erro em HTML (a 404 do serviço antigo, por exemplo) despejava cerca de 6 KB por chamada no log. Agora o aviso traz o status e o corpo cortado em 200 caracteres; mensagens curtas, como `403 Forbidden: "Authorization data is wrong!"`, continuam inteiras, porque são elas que mostram um token errado.
 * **Teste ponta a ponta feito** contra o n8n real, em 19/10/2026: check-in em 1,8 s e avaliação de carreira em 8,0 s.
 
+**Fuso da aplicação, rota do mapa e resposta 405 (dezembro de 2026)**
+
+* **Fuso da aplicação.** O servidor rodava em UTC, e o dia de cada check-in virava três horas antes do de Brasília: um check-in feito depois das 21h contava para o dia seguinte. Como a tendência da semana conta dias distintos, dois dias ruins podiam virar um e o alerta atrasava; as telas de histórico mostravam a data do dia seguinte. Agora a aplicação fixa o fuso padrão da JVM ao subir (`APP_FUSO_HORARIO`, padrão `America/Sao_Paulo`), antes de qualquer bean ser criado, e não sobe se o valor não for um fuso válido. As regras de dia continuam as mesmas; muda o fuso em que elas contam. Os check-ins gravados antes da mudança ficam em UTC e não são convertidos: nos sete dias seguintes, os noturnos antigos ainda são lidos no dia seguinte ao real.
+* **Limites do CVV iguais no navegador e no backend.** O painel do CVV aparece na hora, calculado no navegador (`frontend/js/saude-shared.js`) com as notas-teto copiadas de `SaudeMentalService`, e nada conferia que os dois lados continuavam iguais. Um teste do backend lê os dois números do arquivo do frontend e falha se divergirem. A regra do CVV não mudou.
+* **Rota do mapa (`POST /api/rota`).** A chamada ao OpenRouteService não tinha tempo limite, então um serviço travado prendia a requisição no servidor; o log gravava a origem (a localização do usuário) e a mensagem da exceção, que traz o corpo da resposta e costuma repetir as coordenadas; a chave em branco fazia a chamada sem chave; e um ponto com um número só, ou fora do globo, seguia para o serviço externo e voltava como 503. Agora há tempos de conexão e de leitura (`ORS_CONNECT_TIMEOUT`, 1000 ms, e `ORS_TIMEOUT`, 8000 ms, que somados ficam abaixo dos 15 s que o frontend espera); o log não leva coordenadas, mensagem nem corpo, só o tipo da exceção e o código HTTP; a chave ausente ou em branco responde 503 sem chamar o serviço; e o ponto que não tenha exatamente dois números, ou tenha longitude fora de -180 a 180 ou latitude fora de -90 a 90, responde 400 sem chamada externa, mesmo sem chave configurada.
+* **Cabeçalho `Allow` no 405.** O tratador de erros devolvia o código certo para os erros do cliente que o Spring já classifica, mas montava a resposta sem os cabeçalhos da exceção, e o 405 saía sem dizer quais métodos a rota aceita. Agora os cabeçalhos da exceção são repassados (o `Allow` do 405 traz os métodos aceitos); o corpo não mudou.
+
 **Organização e documentação** — contrato OpenAPI com a coluna de acesso corrigida e o termo "RAG" trocado por "consulta à base curada", já que roadmaps e catálogo são consultas diretas, sem busca por similaridade.
 
 ---
@@ -626,7 +633,7 @@ cd backend
 mvn test
 ```
 
-Suíte com **268 execuções de teste** (contando os casos parametrizados), cobrindo, entre outros, as regras determinísticas de derivação ao CVV, o match de vagas, os serviços de domínio, a matriz de autorização por rota (sem token 401, token de outro usuário 403, dono 200), o contrato com o n8n, o JSON do workflow versionado, os tempos de espera e o reset e a retenção das contas de demonstração. Os testes não rodam no build Docker (`-DskipTests`).
+Suíte com **294 execuções de teste** (contando os casos parametrizados), cobrindo, entre outros, as regras determinísticas de derivação ao CVV, o match de vagas, os serviços de domínio, a matriz de autorização por rota (sem token 401, token de outro usuário 403, dono 200), o contrato com o n8n, o JSON do workflow versionado, os tempos de espera e o reset e a retenção das contas de demonstração. Os testes não rodam no build Docker (`-DskipTests`).
 
 **Docker é necessário para rodar a suíte inteira.** 13 testes sobem um PostgreSQL 16 real com Testcontainers (a mesma imagem do `docker-compose.yml`); sem Docker eles falham com uma mensagem clara, não são pulados em silêncio. O restante usa H2. No GitHub Actions o Docker já vem no runner, e a última etapa do CI confere que os testes com PostgreSQL rodaram.
 
