@@ -1,0 +1,3 @@
+# Aplica o fuso horario da aplicacao antes de qualquer bean (ver FusoHorarioPostProcessor).
+org.springframework.boot.env.EnvironmentPostProcessor=\
+com.bitsystem.bitapp.config.FusoHorarioPostProcessor

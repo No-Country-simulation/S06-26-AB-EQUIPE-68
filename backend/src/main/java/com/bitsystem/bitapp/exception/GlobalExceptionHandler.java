@@ -5,6 +5,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.TypeMismatchException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
@@ -59,11 +60,17 @@ public class GlobalExceptionHandler {
             // Só o tipo do erro: a mensagem de um JSON ilegível pode trazer pedaços do corpo (texto do check-in).
             log.warn("Requisição inválida ({}): {}", doCliente.value(), ex.getClass().getSimpleName());
             return ResponseEntity.status(doCliente)
+                    .headers(cabecalhosDoErro(ex))
                     .body(StandardApiResponse.error("Requisição inválida.", "REQUISICAO_INVALIDA"));
         }
         log.error("Unhandled exception", ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(StandardApiResponse.error("Serviço temporariamente indisponível. Tente novamente em alguns instantes.", "ERRO_INTERNO"));
+    }
+
+    /** Os erros que implementam ErrorResponse trazem cabeçalhos próprios, como o Allow do 405 (métodos aceitos pela rota). */
+    private static HttpHeaders cabecalhosDoErro(Exception ex) {
+        return ex instanceof ErrorResponse resposta ? resposta.getHeaders() : HttpHeaders.EMPTY;
     }
 
     private static HttpStatusCode statusDeErroDoCliente(Exception ex) {

@@ -61,6 +61,7 @@ class GlobalExceptionHandlerTest {
         ResponseEntity<Map> rota = rest.exchange("/api/rota-que-nao-existe", HttpMethod.GET, new HttpEntity<>(autenticado), Map.class);
 
         assertThat(metodo.getStatusCode()).isEqualTo(HttpStatus.METHOD_NOT_ALLOWED);
+        assertThat(metodo.getHeaders().getAllow()).as("cabeçalho Allow do 405").contains(HttpMethod.POST);
         assertThat(metodo.getBody()).containsEntry("codigo", "REQUISICAO_INVALIDA");
         assertThat(rota.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
         assertThat(rota.getBody()).containsEntry("codigo", "REQUISICAO_INVALIDA");
