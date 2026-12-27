@@ -97,7 +97,7 @@ const DICT = {
             erroCamposObrigatorios: 'Preencha todos os campos obrigatórios corretamente.',
             erroGenerico: 'Erro ao criar conta. Tente novamente.',
             avisoDemoTitulo: 'Esta é uma demonstração',
-            avisoDemoTexto: 'As contas criadas aqui são apagadas automaticamente 30 dias após o cadastro. Não use dados reais: invente um nome, um e-mail de teste e uma senha que você não usa em outro lugar.',
+            avisoDemoTexto: 'As contas criadas aqui são apagadas automaticamente 30 dias após o cadastro. Não insira dados sensíveis. Se preferir não usar seus dados reais, invente um nome, um e-mail de teste e uma senha que você não usa em outro lugar.',
         },
         dashboard: {
             ola: 'Olá, {nome}', matchOportunidades: '🎯 Match de Oportunidades',
@@ -243,6 +243,13 @@ const DICT = {
             atendidasTitulo: 'Você já tem:', faltantesTitulo: 'Ainda falta:',
             comoResolverLabel: 'Como resolver:', erroMatch: 'Não foi possível calcular seu match agora.',
         },
+        privacidade: {
+            titulo: 'Política de Privacidade',
+            voltar: 'Voltar',
+            p1: 'Esta aplicação (App BiT) é um projeto de portfólio, desenvolvido para fins de demonstração técnica e avaliação profissional — não é um serviço comercial em produção. Recomendamos não inserir dados pessoais reais ou sensíveis ao testá-la.',
+            p2: 'Para fins de funcionamento da demonstração, a aplicação pode coletar nome, e-mail e informações de perfil profissional fornecidas voluntariamente pelo usuário, usados para autenticação, personalização da experiência e recomendação de vagas/mentoria. Determinadas informações fornecidas pelo usuário podem ser processadas por serviços de terceiros (modelos de inteligência artificial) para gerar recomendações e respostas dentro da própria plataforma. O login com Google é usado apenas para verificar identidade (nome e e-mail).',
+            duvidas: 'Dúvidas:',
+        },
         termos: {
             titulo: 'Termos de Uso', selo: 'Documento de demonstração — hackathon', voltar: 'Voltar',
             p1: 'Este documento é um placeholder criado para fins de demonstração do BiT App durante um hackathon. Ele não constitui um Termo de Uso juridicamente válido e não deve ser tratado como tal em um produto em produção.',
@@ -317,7 +324,7 @@ const DICT = {
             erroCamposObrigatorios: 'Completa todos los campos obligatorios correctamente.',
             erroGenerico: 'Error al crear la cuenta. Inténtalo de nuevo.',
             avisoDemoTitulo: 'Esta es una demostración',
-            avisoDemoTexto: 'Las cuentas creadas aquí se eliminan automáticamente 30 días después del registro. No uses datos reales: inventa un nombre, un correo de prueba y una contraseña que no uses en otro lugar.',
+            avisoDemoTexto: 'Las cuentas creadas aquí se eliminan automáticamente 30 días después del registro. No introduzcas datos sensibles. Si prefieres no usar tus datos reales, inventa un nombre, un correo de prueba y una contraseña que no uses en otro lugar.',
         },
         dashboard: {
             ola: 'Hola, {nome}', matchOportunidades: '🎯 Match de Oportunidades',
@@ -462,6 +469,13 @@ const DICT = {
             voceAtende: 'Cumples con el {pct}% de los requisitos de esta vacante.',
             atendidasTitulo: 'Ya tienes:', faltantesTitulo: 'Todavía falta:',
             comoResolverLabel: 'Cómo resolver:', erroMatch: 'No fue posible calcular tu match ahora.',
+        },
+        privacidade: {
+            titulo: 'Política de Privacidad',
+            voltar: 'Volver',
+            p1: 'Esta aplicación (App BiT) es un proyecto de portafolio, desarrollado con fines de demostración técnica y evaluación profesional — no es un servicio comercial en producción. Recomendamos no introducir datos personales reales o sensibles al probarla.',
+            p2: 'Para el funcionamiento de la demostración, la aplicación puede recopilar nombre, correo electrónico e información de perfil profesional proporcionados voluntariamente por el usuario, utilizados para la autenticación, la personalización de la experiencia y la recomendación de vacantes/mentoría. Cierta información proporcionada por el usuario puede ser procesada por servicios de terceros (modelos de inteligencia artificial) para generar recomendaciones y respuestas dentro de la propia plataforma. El inicio de sesión con Google se usa únicamente para verificar la identidad (nombre y correo electrónico).',
+            duvidas: 'Consultas:',
         },
         termos: {
             titulo: 'Términos de Uso', selo: 'Documento de demostración — hackathon', voltar: 'Volver',
