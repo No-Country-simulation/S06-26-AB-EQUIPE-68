@@ -22,7 +22,8 @@ public class Mentor {
     @Column(name = "areas_atendidas", nullable = false)
     private String areasAtendidas;
 
-    @Column(name = "link_sala", nullable = false)
+    /** Sem uso pela aplicação; a coluna é mantida, vazia, para não apagar esquema. */
+    @Column(name = "link_sala")
     private String linkSala;
 
     private boolean ativo = true;
@@ -32,11 +33,10 @@ public class Mentor {
 
     public Mentor() {}
 
-    public Mentor(String nome, String papel, String areasAtendidas, String linkSala) {
+    public Mentor(String nome, String papel, String areasAtendidas) {
         this.nome = nome;
         this.papel = papel;
         this.areasAtendidas = areasAtendidas;
-        this.linkSala = linkSala;
         this.ativo = true;
     }
 

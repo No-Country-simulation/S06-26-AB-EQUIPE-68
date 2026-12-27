@@ -33,6 +33,7 @@ class MentorSeedServiceTest {
         assertThat(captor.getValue()).hasSize(4);
         assertThat(captor.getValue()).extracting(Mentor::getNome)
                 .containsExactlyInAnyOrder("André Teixeira", "Carlos", "Daniela", "Tiago Farias");
+        assertThat(captor.getValue()).extracting(Mentor::getLinkSala).containsOnlyNulls();
     }
 
     @Test
