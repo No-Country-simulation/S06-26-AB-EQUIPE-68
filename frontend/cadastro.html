@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="style.css" />
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="favicon.ico">
+    <script id="scriptGoogle" src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans">
@@ -162,7 +163,7 @@
                 <div id="avisoDemo" role="note" aria-labelledby="avisoDemoTitulo"
                     class="mb-6 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-100">
                     <p id="avisoDemoTitulo" data-i18n="cadastro.avisoDemoTitulo" class="font-bold text-amber-300">Esta é uma demonstração</p>
-                    <p data-i18n="cadastro.avisoDemoTexto" class="mt-1 leading-relaxed">As contas criadas aqui são apagadas automaticamente 30 dias após o cadastro. Não use dados reais: invente um nome, um e-mail de teste e uma senha que você não usa em outro lugar.</p>
+                    <p data-i18n="cadastro.avisoDemoTexto" class="mt-1 leading-relaxed">As contas criadas aqui são apagadas automaticamente 30 dias após o cadastro. Não insira dados sensíveis. Se preferir não usar seus dados reais, invente um nome, um e-mail de teste e uma senha que você não usa em outro lugar.</p>
                 </div>
                 <form id="formCadastro" class="space-y-5" novalidate aria-label="Formulário de cadastro">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -287,6 +288,14 @@
                     </div>
                 </form>
 
+                <div id="blocoGoogle" class="hidden mt-6">
+                    <div class="flex items-center gap-3 mb-4 text-xs text-slate-500">
+                        <span class="h-px flex-1 bg-slate-800"></span><span data-i18n="google.ou">ou</span><span class="h-px flex-1 bg-slate-800"></span>
+                    </div>
+                    <div id="botaoGoogle" class="flex justify-center min-h-[40px]"></div>
+                    <p id="erroGoogle" class="mt-3 text-sm text-rose-400 text-center hidden" role="alert"></p>
+                </div>
+
                 <div class="mt-6 pt-6 border-t border-slate-800 text-center">
                     <p data-i18n="cadastro.jaTemConta" class="text-sm text-slate-400">Já tem uma conta?</p>
                     <a href="index.html" data-i18n="cadastro.voltarLogin"
@@ -323,6 +332,7 @@
             </div>
             <div class="flex space-x-6">
                 <a href="termos.html" data-i18n="common.termosDeUso" class="hover:text-white transition">Termos de Uso</a>
+                <a href="privacidade.html" data-i18n="google.politica" class="hover:text-white transition">Política de Privacidade</a>
                 <span class="inline-flex items-center gap-1.5">
                     <a href="tel:188" data-i18n="common.cvvLinkLigar" class="text-rose-400 hover:text-rose-300 font-semibold transition">☎️ Ligar 188</a>
                     <span class="text-slate-600" aria-hidden="true">·</span>
@@ -334,6 +344,7 @@
 
     <script type="module" src="js/i18n.js"></script>
     <script type="module" src="js/cadastro.js"></script>
+    <script type="module" src="js/google-login.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             var ids = ['regNome', 'regEmail', 'regPassword', 'regCidade', 'regWhatsapp', 'regSkills'];

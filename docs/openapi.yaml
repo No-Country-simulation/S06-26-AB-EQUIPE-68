@@ -975,6 +975,46 @@ paths:
                     properties:
                       codigo: { type: string, example: INVALID_CREDENTIALS }
 
+  /api/auth/google:
+    post:
+      tags: [Autenticação]
+      summary: Entra ou cria a conta com um ID token do Google
+      description: >
+        Busca a conta pelo e-mail do token. Uma conta com senha passa a ser do
+        Google: a senha é apagada e as sessões anteriores são encerradas.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoogleLoginRequest'
+      responses:
+        '200':
+          description: Login realizado
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponseBase'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/AuthResponse' }
+        '400':
+          description: Campo credential ausente ou em branco
+        '422':
+          description: Token recusado, e-mail não verificado, Google inacessível ou login não configurado
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponseBase'
+                  - type: object
+                    properties:
+                      codigo:
+                        type: string
+                        enum: [GOOGLE_TOKEN_INVALIDO, GOOGLE_EMAIL_NAO_VERIFICADO, GOOGLE_INDISPONIVEL, GOOGLE_NAO_CONFIGURADO]
+
   /api/auth/me:
     get:
       tags: [Autenticação]
@@ -1151,9 +1191,9 @@ components:
       scheme: bearer
       bearerFormat: JWT
       description: >
-        Token emitido por /api/auth/register ou /api/auth/login. Endpoints
+        Token emitido por /api/auth/register, /api/auth/login ou /api/auth/google. Endpoints
         marcados com `security: []` neste documento são públicos (estáticos,
-        register/login/logout e o catálogo: vagas, cursos, roadmaps, lazer e
+        register/login/google/logout e o catálogo: vagas, cursos, roadmaps, lazer e
         mentores); os demais exigem `Authorization: Bearer <token>`, e sem
         token a resposta é 401 NAO_AUTENTICADO. O usuário é sempre o dono do
         token: um `usuarioId` informado por parâmetro, caminho ou corpo só é
@@ -1486,10 +1526,6 @@ components:
           type: array
           items: { $ref: '#/components/schemas/CursoArea' }
           description: Áreas do dropdown "Área Alvo" atendidas por este mentor.
-        linkSala:
-          type: string
-          format: uri
-          description: Sala única (Google Meet) compartilhada pelos 4 mentores do seed atual.
 
     SolicitacaoMentoriaRequest:
       type: object
@@ -1679,6 +1715,13 @@ components:
       properties:
         email: { type: string, format: email }
         password: { type: string, format: password }
+
+    GoogleLoginRequest:
+      type: object
+      required: [credential]
+      properties:
+        credential: { type: string, description: "ID token entregue pelo botão do Google" }
+        idioma: { $ref: '#/components/schemas/Idioma', description: "Idioma da tela; só vale ao criar a conta" }
 
     ProfileUpdateRequest:
       type: object

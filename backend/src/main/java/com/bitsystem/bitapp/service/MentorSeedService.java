@@ -13,15 +13,13 @@ import org.springframework.stereotype.Service;
  * Seed dos 4 mentores voluntários da equipe, com áreas atendidas definidas
  * em 23/07/2026: André=Java/DevOps/IA, Carlos=Web/Mobile/UIUX,
  * Daniela=Java/Web/Mobile/Dados (QA cruza as áreas "de código"), Tiago Farias=IA.
- * Sala única (Google Meet) compartilhada pelos 4.
+ * O link da sala não fica no sistema: é enviado após a confirmação da mentoria.
  */
 @Service
 @Order(3) // boot: 3º — entre catálogo de cursos e o seed de demo
 public class MentorSeedService implements CommandLineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(MentorSeedService.class);
-
-    private static final String LINK_SALA = "https://meet.google.com/kin-zmkx-rhs";
 
     private final MentorRepository mentorRepository;
 
@@ -39,10 +37,10 @@ public class MentorSeedService implements CommandLineRunner {
         log.info("MentorSeedService: Iniciando geração de mentores...");
 
         List<Mentor> mentores = List.of(
-            new Mentor("André Teixeira", "Backend", "Java,DevOps,IA", LINK_SALA),
-            new Mentor("Carlos", "Frontend", "Web,Mobile,UIUX", LINK_SALA),
-            new Mentor("Daniela", "Qualidade de Software", "Java,Web,Mobile,Dados", LINK_SALA),
-            new Mentor("Tiago Farias", "Agentes de IA", "IA", LINK_SALA)
+            new Mentor("André Teixeira", "Backend", "Java,DevOps,IA"),
+            new Mentor("Carlos", "Frontend", "Web,Mobile,UIUX"),
+            new Mentor("Daniela", "Qualidade de Software", "Java,Web,Mobile,Dados"),
+            new Mentor("Tiago Farias", "Agentes de IA", "IA")
         );
 
         mentorRepository.saveAll(mentores);

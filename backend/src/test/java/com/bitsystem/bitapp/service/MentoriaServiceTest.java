@@ -47,7 +47,7 @@ class MentoriaServiceTest {
     }
 
     private Mentor mentor(Long id) {
-        Mentor m = new Mentor("André Teixeira", "Backend", "Java,DevOps,IA", "https://meet.google.com/kin-zmkx-rhs");
+        Mentor m = new Mentor("André Teixeira", "Backend", "Java,DevOps,IA");
         m.setId(id);
         return m;
     }

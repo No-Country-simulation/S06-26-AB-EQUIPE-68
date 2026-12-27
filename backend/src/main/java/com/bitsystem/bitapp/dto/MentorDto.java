@@ -8,14 +8,13 @@ public record MentorDto(
     Long id,
     String nome,
     String papel,
-    List<String> areasAtendidas,
-    String linkSala
+    List<String> areasAtendidas
 ) {
     public static MentorDto from(Mentor m) {
         List<String> areas = Arrays.stream(m.getAreasAtendidas().split(","))
                 .map(String::trim)
                 .filter(a -> !a.isEmpty())
                 .toList();
-        return new MentorDto(m.getId(), m.getNome(), m.getPapel(), areas, m.getLinkSala());
+        return new MentorDto(m.getId(), m.getNome(), m.getPapel(), areas);
     }
 }

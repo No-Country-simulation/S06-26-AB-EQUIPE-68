@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 /**
- * O aviso do cadastro promete apagar a conta em N dias. O número do texto
+ * Os avisos do cadastro e do botão do Google prometem apagar a conta em N dias. O número de cada texto
  * (português e espanhol) precisa ser o mesmo padrão da retenção no backend.
  */
 class AvisoCadastroDemoTest {
@@ -27,13 +27,13 @@ class AvisoCadastroDemoTest {
         String diasDoBackend = padrao.group(1);
 
         String i18n = Files.readString(BASE.resolve("../frontend/js/i18n.js").normalize());
-        Matcher aviso = Pattern.compile("avisoDemoTexto:\\s*'[^']*?(\\d+) d[ií]as").matcher(i18n);
+        Matcher aviso = Pattern.compile("(?:avisoDemoTexto|avisoGoogleTexto):\\s*'[^']*?(\\d+) d[ií]as").matcher(i18n);
         List<String> diasDosAvisos = new ArrayList<>();
         while (aviso.find()) {
             diasDosAvisos.add(aviso.group(1));
         }
 
-        assertThat(diasDosAvisos).as("aviso em português e em espanhol").hasSize(2);
+        assertThat(diasDosAvisos).as("avisos do cadastro e do Google, em português e em espanhol").hasSize(4);
         assertThat(diasDosAvisos).containsOnly(diasDoBackend);
     }
 

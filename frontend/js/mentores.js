@@ -133,7 +133,7 @@ function abrirModal(mentorId) {
                     <p class="text-sm text-slate-400 mb-4">${t('mentores.com', { mentor: mentor.nome })}</p>
                     <div class="rounded-xl bg-slate-950 border border-slate-800 p-4 mb-4">
                         <span class="text-xs text-slate-500 block mb-1">${t('mentores.salaLabel')}</span>
-                        <a href="${mentor.linkSala}" target="_blank" rel="noopener" class="text-cyan-400 font-semibold hover:underline break-all">${mentor.linkSala}</a>
+                        <p class="text-sm text-slate-300">${t('mentores.linkAposConfirmacao')}</p>
                     </div>
                     <span class="text-xs font-semibold px-2.5 py-1 rounded-full border ${statusBadgeClasse(resposta.status)}">${statusLabel(resposta.status)}</span>
                 </div>`;

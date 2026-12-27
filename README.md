@@ -100,6 +100,15 @@ A tag `fim-hackathon-2026-07-25` marca o estado entregue ao fim do hackathon (De
 * **Rota do mapa (`POST /api/rota`).** A chamada ao OpenRouteService não tinha tempo limite, então um serviço travado prendia a requisição no servidor; o log gravava a origem (a localização do usuário) e a mensagem da exceção, que traz o corpo da resposta e costuma repetir as coordenadas; a chave em branco fazia a chamada sem chave; e um ponto com um número só, ou fora do globo, seguia para o serviço externo e voltava como 503. Agora há tempos de conexão e de leitura (`ORS_CONNECT_TIMEOUT`, 1000 ms, e `ORS_TIMEOUT`, 8000 ms, que somados ficam abaixo dos 15 s que o frontend espera); o log não leva coordenadas, mensagem nem corpo, só o tipo da exceção e o código HTTP; a chave ausente ou em branco responde 503 sem chamar o serviço; e o ponto que não tenha exatamente dois números, ou tenha longitude fora de -180 a 180 ou latitude fora de -90 a 90, responde 400 sem chamada externa, mesmo sem chave configurada.
 * **Cabeçalho `Allow` no 405.** O tratador de erros devolvia o código certo para os erros do cliente que o Spring já classifica, mas montava a resposta sem os cabeçalhos da exceção, e o 405 saía sem dizer quais métodos a rota aceita. Agora os cabeçalhos da exceção são repassados (o `Allow` do 405 traz os métodos aceitos); o corpo não mudou.
 
+**Login com Google, privacidade e mentoria (dezembro de 2026)**
+
+* **Entrar com Google** nas telas de login e cadastro. O navegador envia o ID token do Google para `POST /api/auth/google`, e o backend confere assinatura, emissor, validade, destinatário (o Client ID) e se o e-mail é verificado, sem Client Secret. A resposta é a mesma do login com senha. No primeiro acesso, sem área e nível, a pessoa vai para "Meu Perfil".
+* **Conta com senha que entra pelo Google vira conta Google.** O cadastro não confirma e-mail, então quem criou a conta pode não ser o dono do endereço: a senha é apagada, as sessões anteriores são encerradas e o perfil e o histórico são mantidos.
+* **E-mail sem diferença de grafia.** `Ana@...` e `ana@...` viravam duas contas. Agora o e-mail é gravado e buscado sem espaços nas bordas e em minúsculas. Contas gravadas com maiúsculas antes da mudança não são convertidas: vale conferir o banco antes do deploy.
+* **Migrações com Flyway, só no PostgreSQL.** O `ddl-auto=update` não remove um `NOT NULL` existente, e a conta do Google não tem senha. A V1 libera `password_hash` e cria `provider`; a V2 libera e esvazia `link_sala`. O Hibernate continua criando o restante do esquema.
+* **Política de privacidade** (`privacidade.html`, em português e espanhol), ligada no rodapé das páginas. O aviso do cadastro passou a pedir que não se insiram dados sensíveis.
+* **Link fixo da sala de mentoria removido** do código, do banco (PostgreSQL) e da API. A tela informa que o link é enviado após a confirmação da mentoria; esse envio é manual.
+
 **Organização e documentação** — contrato OpenAPI com a coluna de acesso corrigida e o termo "RAG" trocado por "consulta à base curada", já que roadmaps e catálogo são consultas diretas, sem busca por similaridade.
 
 ---
@@ -329,7 +338,7 @@ Em produção a aplicação roda sobre **PostgreSQL no Neon** (plano gratuito), 
 
 O plano gratuito do Neon tem 100 horas de computação por mês e a computação dorme depois de 5 minutos sem conexão; por isso o primeiro acesso depois de um tempo parado é mais lento.
 
-Com banco persistente e `DEMO_SEED=true`, a cada boot a aplicação **restaura as 6 contas do cenário de demonstração** ao estado original e **apaga os visitantes com mais de 30 dias** (`DEMO_RETENCAO_DIAS`); veja [Modo Demonstração](#-modo-demonstração). O esquema é criado pelo Hibernate (`ddl-auto=update`), sem migrações versionadas.
+Com banco persistente e `DEMO_SEED=true`, a cada boot a aplicação **restaura as 6 contas do cenário de demonstração** ao estado original e **apaga os visitantes com mais de 30 dias** (`DEMO_RETENCAO_DIAS`); veja [Modo Demonstração](#-modo-demonstração). O esquema é criado pelo Hibernate (`ddl-auto=update`), e o Flyway aplica as alterações que ele não faz.
 
 ## 📈 Histórico de Orientações — "Minha Trilha"
 
@@ -341,7 +350,7 @@ GET /api/assessment/historico
 
 ## 🧑‍🏫 Sistema de Mentorias
 
-Usuários podem solicitar mentoria com um dos **4 mentores voluntários da equipe**. Cada solicitação segue um fluxo de status simples — `aguardando` → `confirmada` → `concluída` — e os 4 mentores atendem numa mesma sala do **Google Meet**, exibida ao solicitar a mentoria.
+Usuários podem solicitar mentoria com um dos **4 mentores voluntários da equipe**. Cada solicitação segue um fluxo de status simples — `aguardando` → `confirmada` → `concluída` — e o atendimento é por **Google Meet**: o link da sala não fica no sistema, é enviado após a confirmação da mentoria (envio manual).
 
 ```http
 POST  /api/mentorias
@@ -436,7 +445,7 @@ Backend valida, persiste e responde ao Frontend
 ## Banco de Dados
 
 * **H2 em memória (padrão local)** — decisão deliberada para o hackathon: zero infraestrutura, sobe em qualquer máquina. Os dados são reiniciados a cada restart; o Modo Demonstração repovoa tudo automaticamente. É a base da maior parte da suíte de testes automatizados.
-* **PostgreSQL no Neon (produção)** — persistência real, configurada pelas variáveis de ambiente `DB_URL`, `DB_USERNAME` e `DB_PASSWORD`. O esquema é criado pelo Hibernate (`ddl-auto=update`), sem migrações versionadas. Parte da suíte roda contra um PostgreSQL 16 real (Testcontainers). MySQL também é suportado pelo mesmo mecanismo.
+* **PostgreSQL no Neon (produção)** — persistência real, configurada pelas variáveis de ambiente `DB_URL`, `DB_USERNAME` e `DB_PASSWORD`. O esquema é criado pelo Hibernate (`ddl-auto=update`), e o Flyway aplica as alterações que ele não faz (`db/migration/postgresql`). Parte da suíte roda contra um PostgreSQL 16 real (Testcontainers). MySQL também é suportado pelo mesmo mecanismo.
 
 ## Inteligência Artificial
 
@@ -504,6 +513,7 @@ docker run -p 8080:8080 -e JWT_SECRET="$(openssl rand -base64 48)" -e GEMINI_API
 | `APP_CORS_ALLOWED_ORIGINS` | `http://localhost:8080` | Origens autorizadas a chamar a API pelo navegador, separadas por vírgula, sem curinga. **Obrigatória em produção atrás de proxy TLS (Render)**: o servidor vê a requisição como `http` e o navegador manda `Origin: https://…`, que o Spring trata como outra origem; sem a URL pública do app aqui, os POST do navegador (inclusive o login) recebem 403 "Invalid CORS request" |
 | `APP_FUSO_HORARIO` | `America/Sao_Paulo` | Fuso horário da aplicação, fixado como padrão da JVM ao subir. Define o dia de cada check-in, a tendência da semana e o `timestamp` das respostas, para todos os usuários. Aceita qualquer identificador de fuso (`America/Sao_Paulo`, `UTC`); um valor que não seja um fuso válido impede a subida |
 | `H2_CONSOLE_ENABLED` | `false` | Liga o console do H2; mesmo ligado, `/h2-console` exige token |
+| `GOOGLE_OAUTH_CLIENT_ID` | *(vazio)* | Client ID OAuth do Google (público), exigido como destinatário do ID token. Vazio: `POST /api/auth/google` responde `GOOGLE_NAO_CONFIGURADO`. O mesmo valor está em `frontend/js/google-login.js`, e as origens do app precisam estar autorizadas no Google Cloud |
 | `GEMINI_API_KEY` | *(vazio)* | Habilita a IA direta; vazio = modo contingência |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Modelo Gemini da integração direta (`GeminiClient`); nos workflows do n8n o modelo fica fixo na URL de cada nó |
 | `GEMINI_CANDIDATE_COUNT` | `1` | Respostas candidatas pedidas ao Gemini em cada chamada da integração direta (`candidateCount`); o `GeminiClient` usa só a primeira |
@@ -633,9 +643,9 @@ cd backend
 mvn test
 ```
 
-Suíte com **294 execuções de teste** (contando os casos parametrizados), cobrindo, entre outros, as regras determinísticas de derivação ao CVV, o match de vagas, os serviços de domínio, a matriz de autorização por rota (sem token 401, token de outro usuário 403, dono 200), o contrato com o n8n, o JSON do workflow versionado, os tempos de espera e o reset e a retenção das contas de demonstração. Os testes não rodam no build Docker (`-DskipTests`).
+Suíte com **311 execuções de teste** (contando os casos parametrizados), cobrindo, entre outros, as regras determinísticas de derivação ao CVV, o match de vagas, os serviços de domínio, a matriz de autorização por rota (sem token 401, token de outro usuário 403, dono 200), o contrato com o n8n, o JSON do workflow versionado, os tempos de espera e o reset e a retenção das contas de demonstração. Os testes não rodam no build Docker (`-DskipTests`).
 
-**Docker é necessário para rodar a suíte inteira.** 13 testes sobem um PostgreSQL 16 real com Testcontainers (a mesma imagem do `docker-compose.yml`); sem Docker eles falham com uma mensagem clara, não são pulados em silêncio. O restante usa H2. No GitHub Actions o Docker já vem no runner, e a última etapa do CI confere que os testes com PostgreSQL rodaram.
+**Docker é necessário para rodar a suíte inteira.** 16 testes sobem um PostgreSQL 16 real com Testcontainers (a mesma imagem do `docker-compose.yml`); sem Docker eles falham com uma mensagem clara, não são pulados em silêncio. O restante usa H2. No GitHub Actions o Docker já vem no runner, e a última etapa do CI confere que os testes com PostgreSQL rodaram.
 
 ---
 
@@ -643,12 +653,13 @@ Suíte com **294 execuções de teste** (contando os casos parametrizados), cobr
 
 O contrato completo (OpenAPI 3) acompanha o repositório na pasta `docs/`.
 
-Rotas marcadas como **login** exigem `Authorization: Bearer <token>`; sem token a resposta é 401. O usuário é sempre o dono do token: um `usuarioId` informado por parâmetro, caminho ou corpo só vale se for o dele, e o de outra pessoa responde 403. As rotas **públicas** são os estáticos, `register`/`login`/`logout` e o catálogo (vagas, cursos, roadmaps, lazer e mentores).
+Rotas marcadas como **login** exigem `Authorization: Bearer <token>`; sem token a resposta é 401. O usuário é sempre o dono do token: um `usuarioId` informado por parâmetro, caminho ou corpo só vale se for o dele, e o de outra pessoa responde 403. As rotas **públicas** são os estáticos, `register`/`login`/`google`/`logout` e o catálogo (vagas, cursos, roadmaps, lazer e mentores).
 
 | Método | Endpoint | Acesso | Descrição | IA |
 | --- | --- | --- | --- | --- |
 | POST | `/api/auth/register` | público | Cadastro de usuário | — |
 | POST | `/api/auth/login` | público | Login (JWT) | — |
+| POST | `/api/auth/google` | público | Login com Google (ID token) | — |
 | GET | `/api/auth/me` | login | Dados do usuário logado | — |
 | PUT | `/api/auth/profile` | login | Atualização de perfil | — |
 | POST | `/api/auth/logout` | público | Logout | — |
@@ -700,7 +711,7 @@ Registradas para não parecerem mais do que são. Algumas já vinham do hackatho
 * A aplicação fixa o próprio fuso ao subir (`APP_FUSO_HORARIO`, padrão `America/Sao_Paulo`), e o dia dos check-ins, a tendência semanal e o `timestamp` das respostas seguem esse fuso. O fuso é um só para todos os usuários: para quem está em outro fuso, o dia vira à meia-noite de Brasília. Angola, por exemplo, fica 4 horas à frente, então um check-in feito lá entre 0h e 4h conta para o dia anterior. Calcular o dia no fuso de cada pessoa não está implementado.
 * Não há limite de requisições (rate limiting) em nenhuma rota, inclusive as que chamam IA.
 * O Google retira modelos Gemini de projetos novos sem aviso: um modelo que funcionava pode passar a responder 404 para quem cria uma chave agora. Na integração direta do Java, o modelo se troca pela variável `GEMINI_MODEL`, sem mudar código; nos workflows do n8n, o modelo está fixo na URL dos nós que chamam o Gemini e se troca no próprio workflow (o workflow original do hackathon, `n8n/bitapp-agent-workflow.json`, segue com o modelo anterior). Cada check-in feito pelo Bit faz duas chamadas ao Gemini (acolhimento e sugestões); na página Saúde Mental as sugestões são buscadas uma vez, ao abrir a página. Isso pesa no limite do plano gratuito do Google.
-* O esquema do banco é criado pelo Hibernate (`spring.jpa.hibernate.ddl-auto=update`), sem migrações versionadas: o Hibernate acrescenta tabelas e colunas, mas não renomeia nem remove, e uma mudança de modelo incompatível precisa de intervenção manual no banco.
+* O esquema do banco é criado pelo Hibernate (`spring.jpa.hibernate.ddl-auto=update`), que acrescenta tabelas e colunas, mas não renomeia nem remove. As poucas mudanças incompatíveis viram migrações do Flyway, escritas só para PostgreSQL: num MySQL criado por uma versão anterior, `password_hash` continua obrigatório (o login com Google falha ao criar a conta) e o link antigo da sala continua gravado, embora a API não o mostre.
 * O banco do plano gratuito do Neon dorme depois de 5 minutos sem conexão (e, se as 100 horas mensais acabarem, fica suspenso até o mês seguinte): o primeiro acesso depois de um tempo parado é mais lento, porque espera o banco acordar.
 * Quando o banco cai, parte dos serviços grava em memória (`FallbackStorage`); esses dados somem no restart e não são sincronizados quando o banco volta.
 * Os tempos de espera são por tipo de chamada. No backend, o check-in gasta no pior caso cerca de 12 s (n8n com 1 s para conectar e 5 s para ler e, se ele falhar, Gemini com a mesma conta), sem nova tentativa; a avaliação de carreira gasta até cerca de 24 s no n8n. O frontend espera 20 s no check-in, 35 s na avaliação e 15 s no resto, sempre mais que o pior caso do backend. Se o Gemini ou o n8n responderem mais devagar que isso, o check-in não perde a derivação ao CVV (ela não depende do Gemini nem do n8n): só a mensagem de acolhimento cai para o texto local. Subir `N8N_MAX_RETRIES` ou os tempos de leitura pode estourar o limite do frontend, e aí um check-in sem derivação (notas 5, 7 e 9) mostra erro embora o servidor termine e grave: reenviar duplicaria o registro.
