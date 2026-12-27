@@ -133,6 +133,14 @@ export async function login(data) {
     });
 }
 
+// credential = ID token que o botão do Google entrega ao navegador.
+export async function loginGoogle(credential, idioma) {
+    return apiFetch('/api/auth/google', {
+        method: 'POST',
+        body: JSON.stringify({ credential, idioma }),
+    });
+}
+
 export async function me() {
     return apiFetch('/api/auth/me', { method: 'GET' });
 }

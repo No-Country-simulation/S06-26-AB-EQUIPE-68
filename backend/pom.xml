@@ -20,6 +20,7 @@
     <properties>
         <java.version>21</java.version>
         <jjwt.version>0.12.6</jjwt.version>
+        <google-api-client.version>2.9.4</google-api-client.version>
         <!-- O Spring Boot 3.3.4 gerenciaria o Testcontainers 1.19.8. Docker Engine 29 recusa clientes de API
              antiga (com a 1.20.4: "client version 1.32 is too old. Minimum supported API version is 1.40").
              A 1.21.4 funciona nele e nas versões anteriores do Docker. -->
@@ -66,6 +67,23 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- Migrações versionadas. Só o PostgreSQL tem scripts (db/migration/postgresql); o módulo do
+             MySQL existe para o Flyway aceitar o banco do docker-compose.yml. -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-mysql</artifactId>
+        </dependency>
+
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
@@ -90,6 +108,13 @@
             <artifactId>jjwt-jackson</artifactId>
             <version>${jjwt.version}</version>
             <scope>runtime</scope>
+        </dependency>
+
+        <!-- Login com Google: só a verificação do ID token (GoogleIdTokenVerifier). -->
+        <dependency>
+            <groupId>com.google.api-client</groupId>
+            <artifactId>google-api-client</artifactId>
+            <version>${google-api-client.version}</version>
         </dependency>
 
         <dependency>

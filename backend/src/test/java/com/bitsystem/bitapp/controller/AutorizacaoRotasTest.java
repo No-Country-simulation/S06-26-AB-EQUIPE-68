@@ -127,6 +127,15 @@ class AutorizacaoRotasTest {
     // ── rotas sem usuarioId ou com particularidade ──────────────────────
 
     @Test
+    void loginComGoogle_eAcessivelSemToken() throws Exception {
+        MvcResult res = mvc.perform(post("/api/auth/google").contentType(MediaType.APPLICATION_JSON)
+                .content("{}")).andReturn();
+
+        // 400 (campo obrigatório) e não 401: a requisição passou pela segurança e chegou à validação.
+        assertThat(res.getResponse().getStatus()).isEqualTo(400);
+    }
+
+    @Test
     void rota_semToken_devolve401() throws Exception {
         MvcResult res = mvc.perform(post("/api/rota").contentType(MediaType.APPLICATION_JSON)
                 .content(corpo("origem", List.of(-48.5, -27.6), "destino", List.of(-48.4, -27.5)))).andReturn();

@@ -1,5 +1,6 @@
 package com.bitsystem.bitapp.dto;
 
+import com.bitsystem.bitapp.domain.Emails;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -17,11 +18,24 @@ public class AuthDto {
         String areaTecnologia,
         String competenciasAtuais,
         String idioma
-    ) {}
+    ) {
+        public RegisterRequest {
+            email = Emails.normalizar(email); // antes da validação
+        }
+    }
 
     public record LoginRequest(
         @NotBlank @Email String email,
         @NotBlank String password
+    ) {
+        public LoginRequest {
+            email = Emails.normalizar(email); // antes da validação
+        }
+    }
+
+    public record GoogleLoginRequest(
+        @NotBlank String credential,
+        String idioma // idioma da tela; só vale ao criar a conta
     ) {}
 
     public record ProfileUpdateRequest(

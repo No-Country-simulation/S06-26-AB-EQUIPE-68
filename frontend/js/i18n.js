@@ -50,6 +50,11 @@ const DICT = {
             login: 'Login', cadastro: 'Cadastro', meuPainel: 'Meu Painel',
             abrirMenu: 'Abrir menu', trilha: 'Trilha',
         },
+        google: {
+            ou: 'ou', politica: 'Política de Privacidade',
+            erro: 'Não foi possível entrar com o Google. Tente novamente.',
+            avisoGoogleTexto: 'Demonstração: a conta é apagada após 30 dias.',
+        },
         common: {
             termosDeUso: 'Termos de Uso',
             cvvLinkLigar: '☎️ Ligar 188', cvvLinkChat: '💬 Chat CVV',
@@ -264,6 +269,11 @@ const DICT = {
             saudeMental: 'Salud Mental', meuPerfil: 'Mi Perfil', sair: 'Salir',
             login: 'Iniciar sesión', cadastro: 'Registro', meuPainel: 'Mi Panel',
             abrirMenu: 'Abrir menú', trilha: 'Trayectoria',
+        },
+        google: {
+            ou: 'o', politica: 'Política de Privacidad',
+            erro: 'No fue posible entrar con Google. Inténtalo de nuevo.',
+            avisoGoogleTexto: 'Demostración: la cuenta se elimina después de 30 días.',
         },
         common: {
             termosDeUso: 'Términos de Uso',

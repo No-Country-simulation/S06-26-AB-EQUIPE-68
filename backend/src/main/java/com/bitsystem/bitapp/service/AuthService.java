@@ -1,6 +1,7 @@
 package com.bitsystem.bitapp.service;
 
 import com.bitsystem.bitapp.config.JwtUtil;
+import com.bitsystem.bitapp.domain.AuthProvider;
 import com.bitsystem.bitapp.domain.User;
 import com.bitsystem.bitapp.domain.UserSession;
 import com.bitsystem.bitapp.dto.AuthDto;
@@ -26,14 +27,17 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final FallbackStorage fallbackStorage;
+    private final VerificadorGoogle verificadorGoogle;
 
     public AuthService(UserRepository userRepository, UserSessionRepository sessionRepository,
-            PasswordEncoder passwordEncoder, JwtUtil jwtUtil, FallbackStorage fallbackStorage) {
+            PasswordEncoder passwordEncoder, JwtUtil jwtUtil, FallbackStorage fallbackStorage,
+            VerificadorGoogle verificadorGoogle) {
         this.userRepository = userRepository;
         this.sessionRepository = sessionRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtil = jwtUtil;
         this.fallbackStorage = fallbackStorage;
+        this.verificadorGoogle = verificadorGoogle;
     }
 
     // ════════════════════════════════════════════════════════════════════════
@@ -92,7 +96,9 @@ public class AuthService {
             User user = userRepository.findByEmail(request.email())
                     .orElseThrow(() -> new BusinessException("INVALID_CREDENTIALS", "Email ou senha inválidos"));
 
-            if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
+            // Conta sem senha (só Google) responde igual a senha errada.
+            if (user.getPasswordHash() == null
+                    || !passwordEncoder.matches(request.password(), user.getPasswordHash())) {
                 throw new BusinessException("INVALID_CREDENTIALS", "Email ou senha inválidos");
             }
 
@@ -117,6 +123,40 @@ public class AuthService {
                 })
                 .orElseThrow(() -> new BusinessException("INVALID_CREDENTIALS", "Email ou senha inválidos"));
         }
+    }
+
+    // ════════════════════════════════════════════════════════════════════════
+    //  LOGIN COM GOOGLE
+    // ════════════════════════════════════════════════════════════════════════
+
+    /**
+     * Entra (ou cria a conta) pelo e-mail confirmado pelo Google. Uma conta com
+     * senha e o mesmo e-mail passa a ser do Google: o cadastro não confirma
+     * e-mail, então quem sabia a senha pode não ser o dono. A senha é apagada e
+     * as sessões anteriores são encerradas.
+     *
+     * Sem contingência em memória: se o banco estiver fora, o login falha.
+     */
+    @Transactional
+    public AuthDto.Response loginComGoogle(AuthDto.GoogleLoginRequest request) {
+        VerificadorGoogle.Identidade identidade = verificadorGoogle.verificar(request.credential());
+
+        User user = userRepository.findByEmail(identidade.email())
+                .orElseGet(() -> {
+                    User novo = new User(identidade.nome(), identidade.email(), null);
+                    novo.setIdiomaPreferido(normalizeIdioma(request.idioma()));
+                    return novo;
+                });
+
+        if (user.getId() != null) {
+            sessionRepository.deleteByUsuarioId(user.getId());
+        }
+        user.setProvider(AuthProvider.GOOGLE);
+        user.setPasswordHash(null);
+        user = userRepository.save(user);
+
+        log.info("[AuthService] Login com Google: usuarioId={}", user.getId());
+        return buildAuthResponse(user);
     }
 
     // ════════════════════════════════════════════════════════════════════════

@@ -1,5 +1,6 @@
 package com.bitsystem.bitapp.service;
 
+import com.bitsystem.bitapp.domain.AuthProvider;
 import com.bitsystem.bitapp.domain.User;
 import com.bitsystem.bitapp.domain.Vaga;
 import com.bitsystem.bitapp.model.HistoricoSaude;
@@ -150,6 +151,7 @@ public class DemoSeedService implements CommandLineRunner {
             }
             user.setNome(u.nome());
             user.setPasswordHash(passwordEncoder.encode(SENHA_DEMO));
+            user.setProvider(AuthProvider.LOCAL);
             user.setCidade(u.cidade());
             user.setNivelProfissional(u.nivel());
             user.setAreaTecnologia(u.area());

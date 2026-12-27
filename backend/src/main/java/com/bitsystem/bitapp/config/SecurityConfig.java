@@ -108,6 +108,7 @@ public class SecurityConfig {
                 // Cadastro e sessão.
                 .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/auth/google").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/logout").permitAll()
                 // O match depende do perfil de quem está logado: precisa vir antes do catálogo público.
                 .requestMatchers(HttpMethod.GET, "/api/vagas/match-lote", "/api/vagas/*/match").authenticated()

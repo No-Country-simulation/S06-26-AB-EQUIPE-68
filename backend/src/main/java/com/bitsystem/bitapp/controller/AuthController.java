@@ -34,6 +34,13 @@ public class AuthController {
         return ResponseEntity.ok(StandardApiResponse.ok(response));
     }
 
+    @PostMapping("/google")
+    public ResponseEntity<StandardApiResponse<AuthDto.Response>> loginComGoogle(
+            @RequestBody @Valid AuthDto.GoogleLoginRequest request) {
+        AuthDto.Response response = authService.loginComGoogle(request);
+        return ResponseEntity.ok(StandardApiResponse.ok(response));
+    }
+
     @GetMapping("/me")
     public ResponseEntity<StandardApiResponse<AuthDto.UserResponse>> me(Authentication authentication) {
         AuthDto.UserResponse response = authService.me(authentication.getName());
