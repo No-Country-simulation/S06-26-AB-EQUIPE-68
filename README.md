@@ -44,7 +44,7 @@ A tag `fim-hackathon-2026-07-25` marca o estado entregue ao fim do hackathon (De
 
 * Contrato alinhado (`{mensagem, acaoSugerida}` no acolhimento), com exemplos em `backend/src/test/resources/contracts/n8n/` e testes de contrato.
 * Webhook com autenticação por cabeçalho (`X-Webhook-Token`, enviado se `N8N_WEBHOOK_TOKEN` existir); URL do app lida da variável `BITAPP_BASE_URL` do n8n; tempos por tipo de chamada (check-in 1 s + 5 s, avaliação 1 s + 23 s) e 1 tentativa por padrão; URL do n8n vazia pula o n8n: o acolhimento do check-in vai direto ao Gemini (ou às respostas locais, sem `GEMINI_API_KEY`), e a avaliação de carreira é montada pelo próprio backend, sem IA.
-* O teste ponta a ponta contra o n8n real foi feito depois, em 19/10/2026, numa instância auto-hospedada (veja [n8n auto-hospedado](#n8n-auto-hospedado)).
+* O teste ponta a ponta contra o n8n real foi feito depois, em 19/10/2026, numa instância auto-hospedada na Oracle Cloud Infrastructure (OCI) (veja [n8n auto-hospedado](#n8n-auto-hospedado)).
 
 **PWA e mapa**
 
@@ -88,7 +88,7 @@ A tag `fim-hackathon-2026-07-25` marca o estado entregue ao fim do hackathon (De
 
 **n8n auto-hospedado (rodada 2.1)** — o período de teste do n8n Cloud acabou e o workflow do repositório não funcionava com o modelo atual do Gemini.
 
-* **n8n auto-hospedado no lugar do n8n Cloud**, porque o trial acabou. É uma instância própria do n8n Community 2.43.7, com versão fixa, só `/webhook/*` público e o editor por túnel SSH (instalação em [n8n auto-hospedado](#n8n-auto-hospedado)).
+* **n8n auto-hospedado no lugar do n8n Cloud**, porque o trial acabou. É uma instância própria do n8n Community 2.43.7, rodando numa VM Linux na Oracle Cloud Infrastructure (OCI), com versão fixa, só `/webhook/*` público e o editor por túnel SSH (instalação em [n8n auto-hospedado](#n8n-auto-hospedado)).
 * **Workflow sem `thinkingConfig`**, porque o `gemini-3.5-flash-lite` o recusa (o `thinkingBudget` é da família 2.5; a família 3 controla o raciocínio por `thinkingLevel`): o `thinkingConfig: { thinkingBudget: 0 }` dos nós "Gemini Acolhimento" e "Gemini Carreira" fazia o Google responder 400 `INVALID_ARGUMENT`. A credencial do Gemini nos dois nós passou a se chamar "Gemini API Key (n8n)", para a importação já mostrar qual criar.
 * **Log de falha do n8n numa linha**, porque uma página de erro em HTML (a 404 do serviço antigo, por exemplo) despejava cerca de 6 KB por chamada no log. Agora o aviso traz o status e o corpo cortado em 200 caracteres; mensagens curtas, como `403 Forbidden: "Authorization data is wrong!"`, continuam inteiras, porque são elas que mostram um token errado.
 * **Teste ponta a ponta feito** contra o n8n real, em 19/10/2026: check-in em 1,8 s e avaliação de carreira em 8,0 s.
@@ -386,7 +386,7 @@ API[Spring Boot API — porta 8080]
 
 DB[(H2 em memória — padrão local<br/>PostgreSQL no Neon em produção, via ambiente)]
 
-N8N[n8n auto-hospedado — roteamento determinístico]
+N8N[n8n auto-hospedado na OCI — roteamento determinístico]
 
 AI[Google Gemini]
 
@@ -413,7 +413,7 @@ Backend Spring Boot (8080)
    │  deriva segurança do CVV localmente (determinístico)
    │  envia payload estruturado (hardSkills, humor, contexto, tipo, idioma)
    v
-n8n (Community, auto-hospedado) — Switch determinístico pelo campo "tipo"
+n8n (Community, auto-hospedado na Oracle Cloud Infrastructure — OCI) — Switch determinístico pelo campo "tipo"
    ├── agente de orientação  → Gemini (+ consulta ao catálogo de cursos e aos roadmaps)
    └── agente de saúde mental → Gemini (linguagem de acolhimento)
    v
@@ -450,7 +450,7 @@ Backend valida, persiste e responde ao Frontend
 ## Inteligência Artificial
 
 * Google Gemini (modelo configurável por `GEMINI_MODEL` na integração direta do Java; no workflow de produção do n8n (`n8n/bitapp-workflow-v2-producao.json`), o modelo fica na URL dos nós "Gemini Acolhimento" e "Gemini Carreira")
-* n8n (Community, auto-hospedado em Docker) como orquestrador dos agentes (roteamento determinístico + consulta ao catálogo); veja [n8n auto-hospedado](#n8n-auto-hospedado)
+* n8n (Community, auto-hospedado em Docker numa VM Linux na Oracle Cloud Infrastructure — OCI) como orquestrador dos agentes (roteamento determinístico + consulta ao catálogo); veja [n8n auto-hospedado](#n8n-auto-hospedado)
 * Integração direta Java → Gemini (`GeminiClient`) para orientação e sugestões
 
 ## Frontend
@@ -463,6 +463,9 @@ Backend valida, persiste e responde ao Frontend
 
 * Docker (multi-stage: build Maven + runtime JRE 21)
 * Deploy unificado: o Spring Boot serve o frontend — uma única porta (8080), um único serviço
+* **Render** (PaaS) — hospeda o backend/frontend em container Docker
+* **Neon** — PostgreSQL 16 Serverless para a persistência de produção (veja a seção "Persistência: PostgreSQL no Neon", abaixo)
+* **Oracle Cloud Infrastructure (OCI)** — VM Linux (Compute Instance) hospedando o n8n auto-hospedado (veja [n8n auto-hospedado](#n8n-auto-hospedado))
 
 ---
 
@@ -560,7 +563,7 @@ Variáveis do **n8n** (não do backend): `BITAPP_BASE_URL`, a URL pública do ap
 
 ### n8n auto-hospedado
 
-O workflow roda numa instância própria do n8n Community, no lugar do serviço em nuvem usado antes, cujo período de teste acabou. O que segue é o que foi testado, na versão 2.43.7, em 19/10/2026.
+O workflow roda numa instância própria do n8n Community, numa VM Linux na **Oracle Cloud Infrastructure (OCI)**, no lugar do serviço em nuvem usado antes, cujo período de teste acabou. O que segue é o que foi testado, na versão 2.43.7, em 19/10/2026.
 
 **Como roda**
 
@@ -715,7 +718,7 @@ Registradas para não parecerem mais do que são. Algumas já vinham do hackatho
 * O banco do plano gratuito do Neon dorme depois de 5 minutos sem conexão (e, se as 100 horas mensais acabarem, fica suspenso até o mês seguinte): o primeiro acesso depois de um tempo parado é mais lento, porque espera o banco acordar.
 * Quando o banco cai, parte dos serviços grava em memória (`FallbackStorage`); esses dados somem no restart e não são sincronizados quando o banco volta.
 * Os tempos de espera são por tipo de chamada. No backend, o check-in gasta no pior caso cerca de 12 s (n8n com 1 s para conectar e 5 s para ler e, se ele falhar, Gemini com a mesma conta), sem nova tentativa; a avaliação de carreira gasta até cerca de 24 s no n8n. O frontend espera 20 s no check-in, 35 s na avaliação e 15 s no resto, sempre mais que o pior caso do backend. Se o Gemini ou o n8n responderem mais devagar que isso, o check-in não perde a derivação ao CVV (ela não depende do Gemini nem do n8n): só a mensagem de acolhimento cai para o texto local. Subir `N8N_MAX_RETRIES` ou os tempos de leitura pode estourar o limite do frontend, e aí um check-in sem derivação (notas 5, 7 e 9) mostra erro embora o servidor termine e grave: reenviar duplicaria o registro.
-* O n8n roda numa VM só, sem redundância. Se ele cair, a pessoa não vê erro, mas cada fluxo reage de um jeito: o acolhimento do check-in segue direto para o Gemini (ou para as respostas locais, sem `GEMINI_API_KEY`), e a avaliação de carreira passa a ser montada pelo próprio backend, a partir das skills e tecnologias informadas, sem IA.
+* O n8n roda numa VM só (Oracle Cloud Infrastructure — OCI), sem redundância. Se ele cair, a pessoa não vê erro, mas cada fluxo reage de um jeito: o acolhimento do check-in segue direto para o Gemini (ou para as respostas locais, sem `GEMINI_API_KEY`), e a avaliação de carreira passa a ser montada pelo próprio backend, a partir das skills e tecnologias informadas, sem IA.
 * A atualização do n8n é manual, por causa da versão fixa (`2.43.7`): nenhuma versão nova entra sem alguém trocar a tag da imagem.
 
 **Privacidade e LGPD**
